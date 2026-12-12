@@ -24,3 +24,12 @@ db.sqlite3
 # OS files
 .DS_Store
 Thumbs.db
+
+# Local environment configuration
+.env
+.env.*
+!.env.example
+
+# Python environment
+venv/
+.venv/
