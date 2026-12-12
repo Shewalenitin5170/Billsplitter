@@ -1,0 +1,62 @@
+==================================================
+  BillSplitter — Django + DRF
+  Full Stack: Python Django + React (CDN)
+==================================================
+
+STEP 1 — Install Python packages
+---------------------------------
+  pip install -r requirements.txt
+
+
+STEP 2 — Run database migrations
+----------------------------------
+  python manage.py migrate
+
+
+STEP 3 — Start Django server
+------------------------------
+  python manage.py runserver
+
+  API will be available at: http://127.0.0.1:8000/api/
+
+
+STEP 4 — Open the Frontend
+----------------------------
+  Open  frontend/index.html  using VS Code Live Server
+  (Right-click → "Open with Live Server")
+
+  OR open directly in browser (some browsers allow file:// for fetch)
+
+
+STEP 5 — Use the app!
+----------------------
+  - Register with your mobile number and password
+  - Create a group → share the 6-character code with friends
+  - Friends can join using that code
+  - Add expenses → Settle Up shows minimum payments
+
+
+PROJECT STRUCTURE
+------------------
+  billsplitter_project/
+  ├── manage.py
+  ├── requirements.txt
+  ├── HOW_TO_RUN.txt
+  ├── billsplitter_project/
+  │   ├── settings.py     ← Django config, JWT settings, CORS
+  │   ├── urls.py         ← Root URL routing
+  │   └── wsgi.py
+  ├── api/
+  │   ├── models.py       ← User, Group, Member, Transaction, Split
+  │   ├── serializers.py  ← DRF serializers
+  │   ├── views.py        ← All 11 API endpoints
+  │   ├── urls.py         ← API URL routing
+  │   └── migrations/
+  └── frontend/
+      ├── index.html      ← React app entry point
+      ├── css/style.css
+      └── js/
+          ├── api.js      ← fetch() wrappers for all endpoints
+          └── app.js      ← React components
+
+==================================================
