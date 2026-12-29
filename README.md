@@ -1,153 +1,114 @@
-# Billsplitter
-BillSplitter — A full-stack expense splitting web app built with Python (Flask), SQLite, and JavaScript (React)
-
 # BillSplitter
 
-A full-stack expense splitting web application that helps groups of friends, 
-family, or colleagues track and split shared expenses fairly.
+A full stack group expense manager. Friends create a group, add shared expenses, split them among selected members, and see the minimum number of payments needed to settle up. Similar in idea to Splitwise.
+
+**Backend:** Python, Django, Django REST Framework (DRF), JWT authentication, SQLite
+**Frontend:** React.js (loaded from a CDN with hooks), HTML, CSS, JavaScript
 
 ## Features
 
--  User Authentication (Register/Login with JWT)
--  Create Groups with unique invite codes
--  Join groups using 6-character group code
--  Add expenses and split them among members
--  Real-time balance tracking (who owes whom)
--  Settle Up — clear breakdown of payments with + and - 
--  Transaction History across all groups
--  Dark / Light mode
--  Delete groups with full history cleanup
+- Register and log in with a mobile number and password (custom Django authentication backend)
+- JWT-based authentication: the server issues a signed token on login and the React client sends it as a `Bearer` header on every request
+- Create groups with member names and share a unique 6-character join code
+- Join a group using its code
+- Add expenses and split them among selected members using checkboxes (or all members)
+- Per-person balances and transaction history
+- Settle Up using the Minimum Cash Flow Algorithm, which gives the fewest payments needed to clear all debts
+- Deleting a group removes its members, transactions and splits automatically (`ON DELETE CASCADE`)
 
-##  Tech Stack
+## Tech Stack
 
-### Backend
-| Technology | Purpose |
-|---|---|
-| Python 3 | Core backend language |
-| Flask | REST API framework |
-| SQLite | Database |
-| JWT (PyJWT) | Authentication tokens |
-| Werkzeug | Password hashing |
-| Flask-CORS | Cross-origin requests |
+| Layer | Technology |
+|-------|------------|
+| Backend framework | Django, Django REST Framework |
+| Authentication | JWT (`djangorestframework-simplejwt`), custom `MobileBackend` |
+| Database | SQLite, 5 related tables (User, Group, Member, Transaction, Split) |
+| CORS | `django-cors-headers` |
+| Frontend | React.js via CDN (hooks: `useState`, `useEffect`), `fetch` with async/await |
 
-### Frontend
-| Technology | Purpose |
-|---|---|
-| HTML5 | Structure |
-| CSS3 | Styling with dark/light theme |
-| JavaScript (ES6+) | Logic |
-| React 18 | UI components |
-| Fetch API | Backend communication |
+## Project Structure
 
-##  Project Structure
-
-\`\`\`
-billsplitter/
-│
-├── backend/
-│   ├── app.py               ← Flask server + all API routes
-│   ├── database.py          ← SQLite setup + 5 tables
-│   ├── auth.py              ← Register, Login, JWT tokens
-│   ├── groups.py            ← Group CRUD operations
-│   ├── transactions.py      ← Expenses + Settle Up logic
-│   └── requirements.txt     ← Python dependencies
-│
+```
+billsplitter_project/
+├── manage.py
+├── requirements.txt
+├── billsplitter_project/     # Django settings, root URLs, JWT and CORS config
+├── api/
+│   ├── models.py             # User, Group, Member, Transaction, Split
+│   ├── serializers.py        # DRF serializers
+│   ├── views.py              # API views and settle-up algorithm
+│   ├── backends.py           # Mobile-number login backend
+│   ├── urls.py               # API routes
+│   └── migrations/
 └── frontend/
-    ├── index.html           ← Entry point
-    ├── css/
-    │   └── style.css        ← All styles
+    ├── index.html
+    ├── css/style.css
     └── js/
-        ├── api.js           ← All fetch() calls to backend
-        ├── utils.js         ← Icons, formatters, settlement algorithm
-        ├── app.js           ← App root, Auth, Sidebar, Topbar
-        ├── dashboard.js     ← Dashboard + Groups list
-        ├── groups_ui.js     ← Create Group, Group Detail, Expense Modal
-        └── history.js       ← Join Group, History Page, App Mount
-\`\`\`
-
-## Database Schema
-
-\`\`\`sql
-users        → id, name, mobile, password (hashed), created_at
-groups       → id, name, code (unique), created_by, created_at
-members      → id, group_id, name, user_id
-transactions → id, group_id, paid_by_id, amount, reason, created_at
-splits       → id, txn_id, member_id, member_name, amount
-\`\`\`
+        ├── api.js            # fetch wrappers and JWT header
+        └── app.js            # React components
+```
 
 ## API Endpoints
 
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | /api/register | Register new user |
-| POST | /api/login | Login → returns JWT |
-| GET | /api/groups | Get all user's groups |
-| POST | /api/groups | Create new group |
-| DELETE | /api/groups/\<id\> | Delete group |
-| POST | /api/groups/join | Join group by code |
-| POST | /api/transactions | Add expense |
-| GET | /api/groups/\<id\>/expenses | Group expenses |
-| GET | /api/history | Full transaction history |
-| GET | /api/groups/\<id\>/settle | Settle up data |
+All endpoints are under `/api/`. Everything except register and login requires `Authorization: Bearer <token>`.
 
-##  How to Run
+| Method | Endpoint | Purpose |
+|--------|----------|---------|
+| POST | `/register/` | Create an account |
+| POST | `/login/` | Log in and receive a JWT |
+| GET | `/me/` | Current user |
+| GET | `/groups/` | List your groups |
+| POST | `/groups/` | Create a group |
+| DELETE | `/groups/<id>/` | Delete a group |
+| POST | `/groups/join/` | Join a group with a code |
+| POST | `/transactions/` | Add an expense and split it |
+| GET | `/groups/<id>/expenses/` | Expenses of a group |
+| GET | `/groups/<id>/settle/` | Minimum payments to settle up |
+| GET | `/history/` | Your transaction history |
 
-### Step 1 — Clone the repo
-\`\`\`bash
-git clone https://github.com/yourusername/billsplitter.git
-cd billsplitter
-\`\`\`
+## Getting Started
 
-### Step 2 — Start Backend
-\`\`\`bash
-cd backend
-pip install -r requirements.txt
-python app.py
-\`\`\`
-Backend runs at: **http://localhost:5000**
+1. Clone the repository and open the project folder (the one with `manage.py`):
 
-### Step 3 — Start Frontend
-Open `frontend/index.html` with **VS Code Live Server**
+   ```
+   git clone https://github.com/Shewalenitin5170/Billsplitter.git
+   cd Billsplitter
+   ```
 
-App opens at: **http://127.0.0.1:5500**
+2. Create and activate a virtual environment:
 
-##  Concepts Learned
+   ```
+   python -m venv venv
+   venv\Scripts\activate          # Windows
+   source venv/bin/activate       # macOS / Linux
+   ```
 
-### Python
-- Flask routes, request handling, jsonify
-- JWT authentication (PyJWT)
-- Password hashing (werkzeug bcrypt)
-- CORS handling (flask-cors)
-- Modular file structure
-- Error handling with try/except
+3. Install dependencies:
 
-### SQL (SQLite)
-- CREATE TABLE with PRIMARY KEY, FOREIGN KEY
-- ON DELETE CASCADE
-- INSERT, SELECT, UPDATE, DELETE
-- JOIN across multiple tables
-- UNIQUE constraints
-- Parameterized queries (SQL injection prevention)
-- Aggregate functions (SUM, COALESCE)
-- Subqueries
+   ```
+   pip install -r requirements.txt
+   ```
 
-### JavaScript
-- fetch() with async/await
-- JWT token storage in localStorage
-- Authorization headers
-- React useState, useEffect
-- Component-based architecture
-- Loading and error states
-- Event handling
+4. Set up the database and start the server:
 
-## Security Features
-- Passwords are **bcrypt hashed** — never stored as plain text
-- **JWT tokens** expire after 7 days
-- **Parameterized SQL queries** — protected against SQL injection
-- **CORS** configured for frontend-backend communication
+   ```
+   python manage.py migrate
+   python manage.py runserver
+   ```
 
-##  Author
-Your Name — [@NitinShewale](https://github.com/yourusername)
+   The API is now running at `http://127.0.0.1:8000/api/`.
 
-## 📄 License
-MIT License
+5. Open `frontend/index.html` with VS Code Live Server (or directly in a browser).
+
+6. Register with a mobile number and password, create a group, share its code, add expenses and use Settle Up.
+
+## How JWT Authentication Works
+
+1. `POST /api/login/` checks the mobile number and password.
+2. If valid, Django REST Framework SimpleJWT returns a signed access token.
+3. The frontend stores it in `localStorage` and sends `Authorization: Bearer <token>` with each request.
+4. `JWTAuthentication` verifies the signature and expiry and identifies the user. Invalid or missing tokens get a `401` response.
+
+## Author
+
+Nitin Shewale: [GitHub](https://github.com/Shewalenitin5170)
